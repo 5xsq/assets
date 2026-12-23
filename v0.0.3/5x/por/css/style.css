@@ -814,3 +814,91 @@ label.col-3.control-label.no-wrap {
 .modal-appended {
     padding: 0 !important;
 }
+
+/* ===== mobile slide-out menu compatibility (scroll + viewport) ===== */
+@media only screen and (max-width: 960px) {
+    .site-wrapper.expanded {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: hidden;
+    }
+    .site-wrapper.expanded > * {
+        min-width: 0;
+    }
+    .site-wrapper.expanded .header,
+    .site-wrapper.expanded .wrap-search {
+        left: auto !important;
+        right: auto !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        min-width: 0 !important;
+        max-width: 100%;
+    }
+    .site-wrapper.expanded .wrap-search {
+        left: 0 !important;
+        right: 0 !important;
+    }
+    .site-wrapper.expanded .navbar-collapse,
+    .navbar-collapse {
+        position: fixed;
+        top: 0;
+        bottom: auto;
+        left: 0;
+        height: 100vh !important;
+        height: 100dvh !important;
+        height: var(--xsq-menu-h, 100dvh) !important;
+        max-height: 100vh !important;
+        max-height: 100dvh !important;
+        max-height: var(--xsq-menu-h, 100dvh) !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        -webkit-transform: translateX(-100%);
+        -moz-transform: translateX(-100%);
+        -ms-transform: translateX(-100%);
+        -o-transform: translateX(-100%);
+        transform: translateX(-100%);
+        -webkit-transition: -webkit-transform .2s ease;
+        transition: transform .2s ease;
+    }
+    .site-wrapper.expanded .navbar-collapse {
+        -webkit-transform: translateX(0);
+        -moz-transform: translateX(0);
+        -ms-transform: translateX(0);
+        -o-transform: translateX(0);
+        transform: translateX(0);
+    }
+    .navbar-collapse .responsive-menu {
+        height: auto;
+        min-height: 100%;
+        overflow: visible;
+        -webkit-box-sizing: border-box;
+        box-sizing: border-box;
+        padding-bottom: 15px;
+        padding-bottom: calc(15px + env(safe-area-inset-bottom, 0px));
+    }
+    .navbar-collapse .nav {
+        height: auto !important;
+        overflow: visible;
+    }
+    .navbar-collapse .nav > ul,
+    .navbar-collapse .nav .nav-categories {
+        height: auto;
+        max-height: none !important;
+        overflow: visible;
+    }
+    .navbar-collapse .nav > ul > li > a,
+    .navbar-collapse .nav > ul > li > .item {
+        touch-action: manipulation;
+    }
+    body.modal-open {
+        overflow: hidden !important;
+    }
+    .overlay-menu {
+        touch-action: none;
+        -webkit-overflow-scrolling: auto;
+    }
+}

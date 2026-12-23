@@ -718,12 +718,15 @@ label.col-3.control-label.no-wrap {
 }
 .modal-appended .modal-content {
     position: relative;
-    background: #fff;
+    background: #e5e5e5;
     border: 0;
     border-radius: 8px;
     -webkit-box-shadow: 0 10px 40px rgba(0, 0, 0, .45);
     box-shadow: 0 10px 40px rgba(0, 0, 0, .45);
     overflow: hidden;
+}
+.modal-appended .modal-content .finp {
+    border: 1px solid #d7d7d7;
 }
 .modal-appended .modal-content > .close {
     position: absolute;

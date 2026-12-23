@@ -902,3 +902,93 @@ label.col-3.control-label.no-wrap {
         -webkit-overflow-scrolling: auto;
     }
 }
+
+/* ===== mobile slide menu: header controls & close button layering fix ===== */
+.xsq-menu-close {
+    display: none;
+}
+@media only screen and (max-width: 960px) {
+    body.xsq-menu-ready .site-wrapper.expanded .header {
+        z-index: 10001 !important;
+        background: transparent !important;
+        pointer-events: none;
+    }
+    body.xsq-menu-ready .site-wrapper.expanded .header .container {
+        pointer-events: none;
+    }
+    body.xsq-menu-ready .site-wrapper.expanded .navbar-header {
+        display: none !important;
+    }
+    body.xsq-menu-ready .site-wrapper.expanded .navbar-collapse {
+        z-index: 10002 !important;
+        pointer-events: auto;
+    }
+    body.xsq-menu-ready .site-wrapper.expanded .overlay-menu {
+        z-index: 10000 !important;
+    }
+    .site-wrapper.expanded .navbar-collapse .responsive-menu {
+        padding-top: 55px;
+        padding-top: calc(55px + env(safe-area-inset-top, 0px));
+    }
+    body.xsq-menu-ready .site-wrapper.expanded ~ .xsq-menu-close {
+        position: fixed;
+        top: 8px;
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        left: 12px;
+        z-index: 100005;
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -webkit-box-align: center;
+        -ms-flex-align: center;
+        align-items: center;
+        -webkit-box-pack: center;
+        -ms-flex-pack: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        margin: 0;
+        padding: 0;
+        color: #fff;
+        background: rgba(255, 255, 255, .08);
+        border: 1px solid rgba(255, 255, 255, .18);
+        border-radius: 50%;
+        outline: 0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+    .xsq-menu-close:active {
+        background: rgba(255, 255, 255, .18);
+    }
+    .xsq-menu-close-icon {
+        position: relative;
+        display: block;
+        width: 20px;
+        height: 20px;
+    }
+    .xsq-menu-close-icon:before,
+    .xsq-menu-close-icon:after {
+        content: "";
+        position: absolute;
+        top: 9px;
+        left: 2px;
+        display: block;
+        width: 16px;
+        height: 2px;
+        background: #fff;
+        border-radius: 2px;
+    }
+    .xsq-menu-close-icon:before {
+        -webkit-transform: rotate(45deg);
+        -ms-transform: rotate(45deg);
+        transform: rotate(45deg);
+    }
+    .xsq-menu-close-icon:after {
+        -webkit-transform: rotate(-45deg);
+        -ms-transform: rotate(-45deg);
+        transform: rotate(-45deg);
+    }
+}

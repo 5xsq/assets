@@ -778,10 +778,30 @@ function(){function e(){var e=$(".js__ajax-form-member").serialize(),t="" + base
     }
 
     $(function () {
+        $('body').addClass('xsq-menu-ready');
         $('.navbar-collapse').off('.scrollLock').removeData('ScrollLock');
 
         updateMenuHeightVar();
         updateMenuState();
+
+        var closeButton = document.querySelector('.xsq-menu-close');
+        if (!closeButton) {
+            closeButton = document.createElement('button');
+            closeButton.type = 'button';
+            closeButton.className = 'xsq-menu-close';
+            closeButton.setAttribute('aria-label', 'Close menu');
+            closeButton.innerHTML = '<span class="xsq-menu-close-icon" aria-hidden="true"></span>';
+            document.body.appendChild(closeButton);
+        }
+        closeButton.onclick = function (event) {
+            if (event && event.preventDefault) {
+                event.preventDefault();
+            }
+            if (event && event.stopPropagation) {
+                event.stopPropagation();
+            }
+            closeMenu();
+        };
 
         $(document).on('click.xsqMobileMenu', '.overlay-menu', function () {
             closeMenu();

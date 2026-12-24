@@ -851,3 +851,193 @@ function(){function e(){var e=$(".js__ajax-form-member").serialize(),t="" + base
         });
     });
 })(window, document);
+
+/*! xsq search autocomplete fix (ES5)
+ * - 禁用旧 EasyAutocomplete 占位数据（避免 PC/移动端搜索框下拉出现 0 0）
+ * - 为 PC/移动端所有 .autocomplete-input 统一设置关键词建议渲染
+ * - 修复仅第一个输入框展示 /suggestions-results.php 返回数据的问题
+ */
+(function (window, document) {
+    'use strict';
+    if (!window.jQuery) {
+        return;
+    }
+    var $ = window.jQuery;
+
+    function cleanEasyAutocomplete() {
+        $('.easy-autocomplete').each(function () {
+            var $wrap = $(this);
+            var $input = $wrap.find('.autocomplete-input');
+            if ($input.length) {
+                $wrap.find('.easy-autocomplete-container').remove();
+                $input.unwrap();
+            }
+        });
+        if ($.fn && $.fn.easyAutocomplete) {
+            $.fn.easyAutocomplete = function () {
+                return this;
+            };
+        }
+    }
+
+    function buildHighlightedLabel(raw, term) {
+        var $label = $('<span>');
+        var text = raw == null ? '' : String(raw);
+        var keyword = term == null ? '' : String(term);
+        keyword = keyword.replace(/^\s+|\s+$/g, '');
+        var match = null;
+        if (keyword !== '') {
+            try {
+                var pattern = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                var regex = new RegExp(pattern, 'i');
+                match = regex.exec(text);
+            } catch (err) {
+                match = null;
+            }
+        }
+        if (match && match[0]) {
+            var index = match.index;
+            var found = match[0];
+            if (index > 0) {
+                $label.append(document.createTextNode(text.slice(0, index)));
+            }
+            $label.append($('<span>').css({ fontWeight: 'bold', color: '#000' }).text(found));
+            if (index + found.length < text.length) {
+                $label.append(document.createTextNode(text.slice(index + found.length)));
+            }
+        } else {
+            $label.text(text);
+        }
+        return $label;
+    }
+
+    function fixAutocompleteInput($input) {
+        var instance = null;
+        try {
+            instance = $input.autocomplete_with_groups('instance');
+        } catch (err) {
+            instance = null;
+        }
+        if (!instance) {
+            return;
+        }
+
+        instance.options.focus = function (event, ui) {
+            if (ui && ui.item) {
+                var value = null;
+                if (ui.item.title != null) {
+                    value = ui.item.title;
+                }
+                if (ui.item.keyword != null) {
+                    value = ui.item.keyword;
+                }
+                if (ui.item.tag != null) {
+                    value = ui.item.tag;
+                }
+                if (value != null) {
+                    $input.val(value);
+                }
+            }
+            return false;
+        };
+
+        instance.options.select = function (event, ui) {
+            var item = (ui && ui.item) || {};
+            if (item.video_id != null) {
+                window.location.href = '/' + item.dir + '.html';
+                return false;
+            }
+            if (item.model_id != null) {
+                window.location.href = '/pornstars/' + item.dir + '/';
+                return false;
+            }
+            if (item.category_id != null) {
+                window.location.href = '/categories/' + item.dir + '-porn-videos/';
+                return false;
+            }
+            if (item.tag_id != null) {
+                window.location.href = '/tags/' + item.tag_dir + '/';
+                return false;
+            }
+            if (item.content_source_id != null) {
+                window.location.href = '/channels/' + item.dir + '/';
+                return false;
+            }
+            if (item.keyword_id != null) {
+                window.location.href = '/search/videos/' + encodeURIComponent(item.keyword || '').split('%20').join('+') + '/';
+                return false;
+            }
+            if (item.query != null) {
+                window.location.href = '/search/videos/' + encodeURIComponent(item.query).split('%20').join('+') + '/';
+                return false;
+            }
+            window.location.href = '#';
+            return false;
+        };
+
+        instance._renderItem = function (ul, item) {
+            var raw = '';
+            if (item.title != null) { raw += item.title; }
+            if (item.tag != null) { raw += item.tag; }
+            if (item.keyword != null) { raw += item.keyword; }
+            if (item.query != null) { raw += item.query; }
+
+            if (item.video_id != null) { item.icon = 'fa fa-video-camera'; }
+            if (item.keyword_id != null) { item.icon = 'fa fa-search'; }
+            if (item.model_id != null) { item.icon = 'fa fa-user'; }
+            if (item.category_id != null) { item.icon = 'fa fa-th'; }
+            if (item.tag_id != null) { item.icon = 'fa fa-tag'; }
+            if (item.content_source_id != null) { item.icon = 'fa fa-video-camera'; }
+
+            var $li = $('<li>').attr('data-title', raw);
+            var $label = buildHighlightedLabel(raw, this.term);
+            if (item.total_videos != null) {
+                $label.append(document.createTextNode(' '));
+                $label.append($('<span>').addClass('total-videos').text(String(item.total_videos) + ' videos'));
+            }
+            return $li.append($label).appendTo(ul);
+        };
+
+        // 移除旧 bundled 代码绑定的集合式 focus 处理，避免移动端焦点/联想错位
+        var events = null;
+        if ($._data) {
+            try {
+                events = $._data($input[0], 'events');
+            } catch (err) {
+                events = null;
+            }
+        }
+        if (events && events.focus && events.focus.length) {
+            var focusHandlers = events.focus.slice(0);
+            for (var i = 0; i < focusHandlers.length; i++) {
+                var handler = focusHandlers[i].handler;
+                if (handler && String(handler).indexOf('autocomplete_with_groups("search"') !== -1) {
+                    $input.off('focus', handler);
+                }
+            }
+        }
+
+        $input.off('focus.xsqAutocomplete').on('focus.xsqAutocomplete', function () {
+            var value = $input.val();
+            if (!value || value.length === 0) {
+                return;
+            }
+            var menu = instance.menu && instance.menu.element;
+            if (menu && menu.children().length > 0) {
+                menu.show();
+                $('body').addClass('autocomplete-results');
+            } else {
+                $input.autocomplete_with_groups('search', value);
+            }
+        });
+    }
+
+    $(function () {
+        // bundle.js 先于 jquery.main.js 注册 ready，因此这里先禁用旧 EasyAutocomplete，
+        // 再修复 bundle 自带的 jQuery UI autocomplete，PC 与移动端输入框都会生效。
+        cleanEasyAutocomplete();
+        $('.autocomplete-input').each(function () {
+            fixAutocompleteInput($(this));
+        });
+    });
+})(window, document);

@@ -784,24 +784,13 @@ function(){function e(){var e=$(".js__ajax-form-member").serialize(),t="" + base
         updateMenuHeightVar();
         updateMenuState();
 
-        var closeButton = document.querySelector('.xsq-menu-close');
-        if (!closeButton) {
-            closeButton = document.createElement('button');
-            closeButton.type = 'button';
-            closeButton.className = 'xsq-menu-close';
-            closeButton.setAttribute('aria-label', 'Close menu');
-            closeButton.innerHTML = '<span class="xsq-menu-close-icon" aria-hidden="true"></span>';
-            document.body.appendChild(closeButton);
+        // 关闭菜单沿用原版：点击抽屉右侧的 #menu-btn（active 状态显示 X）或遮罩
+        var staleCloseButtons = document.querySelectorAll('.xsq-menu-close');
+        for (var closeIndex = 0; closeIndex < staleCloseButtons.length; closeIndex++) {
+            if (staleCloseButtons[closeIndex] && staleCloseButtons[closeIndex].parentNode) {
+                staleCloseButtons[closeIndex].parentNode.removeChild(staleCloseButtons[closeIndex]);
+            }
         }
-        closeButton.onclick = function (event) {
-            if (event && event.preventDefault) {
-                event.preventDefault();
-            }
-            if (event && event.stopPropagation) {
-                event.stopPropagation();
-            }
-            closeMenu();
-        };
 
         $(document).on('click.xsqMobileMenu', '.overlay-menu', function () {
             closeMenu();
